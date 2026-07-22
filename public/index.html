@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wireline — AI Article Writer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== MASTHEAD ===== -->
+  <header class="masthead">
+    <button class="icon-btn" id="historyToggle" aria-label="Open history" title="History">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V1L9 5l4 4V3Zm-1 5v5l4 2 .8-1.6-3.2-1.6V8Z"/></svg>
+    </button>
+
+    <div class="masthead-title">
+      <span class="eyebrow">EST. TODAY · VOL. 01</span>
+      <h1>Wireline</h1>
+      <span class="tagline">Automatic Article Writing Desk</span>
+    </div>
+
+    <div class="masthead-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-7.54-7.54A9 9 0 0 0 12 3Z"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsToggle" aria-label="Open settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 .06-1 7.6 7.6 0 0 0-.06-1l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.4.96a7.4 7.4 0 0 0-1.73-1L14.5 2.6a.5.5 0 0 0-.49-.4h-3.84a.5.5 0 0 0-.49.4l-.4 2.6a7.4 7.4 0 0 0-1.73 1l-2.4-.96a.5.5 0 0 0-.6.22L2.63 8.78a.5.5 0 0 0 .12.64L4.78 11a7.6 7.6 0 0 0 0 2l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.4-.96c.53.43 1.11.77 1.73 1l.4 2.6c.05.24.26.4.49.4h3.84c.24 0 .44-.16.49-.4l.4-2.6a7.4 7.4 0 0 0 1.73-1l2.4.96c.22.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64L19.4 13ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <main class="layout">
+
+    <!-- ===== CONTROL DESK ===== -->
+    <section class="desk" aria-label="Article controls">
+
+      <label class="field-label" for="topicInput">Topic / Headline</label>
+      <textarea id="topicInput" class="topic-input" rows="3" placeholder="e.g. The impact of quantum computing on cybersecurity"></textarea>
+
+      <div class="field-label">Article Type</div>
+      <div class="type-grid" id="typeGrid">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="row-fields">
+        <div class="field-col">
+          <label class="field-label" for="toneSelect">Tone</label>
+          <select id="toneSelect" class="select-input">
+            <option value="professional">Professional</option>
+            <option value="conversational">Conversational</option>
+            <option value="persuasive">Persuasive</option>
+            <option value="academic">Academic</option>
+            <option value="witty">Witty</option>
+          </select>
+        </div>
+        <div class="field-col">
+          <label class="field-label" for="lengthSelect">Length</label>
+          <select id="lengthSelect" class="select-input">
+            <option value="short">Short (~500 words)</option>
+            <option value="medium" selected>Medium (~1000 words)</option>
+            <option value="long">Long (~1800 words)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="generateBtn" class="generate-btn">
+        <span class="key-cap">⏎</span> Send to Press
+      </button>
+
+      <p class="desk-note" id="errorNote"></p>
+    </section>
+
+    <!-- ===== OUTPUT / MANUSCRIPT ===== -->
+    <section class="manuscript-wrap" aria-label="Generated article">
+
+      <div class="empty-state" id="emptyState">
+        <svg viewBox="0 0 24 24" width="42" height="42"><path fill="currentColor" d="M4 4h16v2H4V4Zm0 4h16v2H4V8Zm0 4h10v2H4v-2Zm0 4h10v2H4v-2Zm12-4 5 4-5 4v-8Z" opacity=".55"/></svg>
+        <p>Your manuscript will appear here.<br>Pick a type, give it a topic, and send it to press.</p>
+      </div>
+
+      <div class="loading-state hidden" id="loadingState">
+        <div class="typewriter-loader">
+          <div class="tw-line"></div>
+          <div class="tw-line short"></div>
+          <div class="tw-cursor"></div>
+        </div>
+        <p id="loadingText">Researching live sources…</p>
+      </div>
+
+      <article class="manuscript hidden" id="manuscript">
+        <div class="stamp" id="stamp">DRAFT</div>
+        <header class="manuscript-header">
+          <span class="ms-type" id="msType">BLOG POST</span>
+          <span class="ms-date" id="msDate">—</span>
+        </header>
+        <h2 class="ms-topic" id="msTopic">Topic</h2>
+
+        <div class="ms-meta">
+          <span id="msWordCount">0 words</span>
+          <span class="dot">·</span>
+          <span id="msReadTime">0 min read</span>
+          <span class="dot">·</span>
+          <span id="msSources">0 sources</span>
+        </div>
+
+        <div class="toolbar">
+          <button class="tool-btn" id="copyBtn">Copy</button>
+          <button class="tool-btn" id="pdfBtn">PDF</button>
+          <button class="tool-btn" id="docxBtn">DOCX</button>
+          <button class="tool-btn" id="txtBtn">TXT</button>
+        </div>
+
+        <div class="ms-body" id="msBody"><!-- rendered article --></div>
+
+        <div class="ms-sources" id="msSourcesList"></div>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- ===== HISTORY DRAWER ===== -->
+  <aside class="drawer" id="historyDrawer">
+    <div class="drawer-head">
+      <h3>History</h3>
+      <button class="icon-btn" id="closeHistory" aria-label="Close history">✕</button>
+    </div>
+    <div class="drawer-body" id="historyList">
+      <p class="muted-note">Nothing filed yet. Generated articles show up here.</p>
+    </div>
+    <button class="clear-btn" id="clearHistory">Clear history</button>
+  </aside>
+
+  <!-- ===== SETTINGS DRAWER ===== -->
+  <aside class="drawer right" id="settingsDrawer">
+    <div class="drawer-head">
+      <h3>Settings</h3>
+      <button class="icon-btn" id="closeSettings" aria-label="Close settings">✕</button>
+    </div>
+    <div class="drawer-body">
+      <label class="field-label" for="defaultToneSelect">Default tone</label>
+      <select id="defaultToneSelect" class="select-input">
+        <option value="professional">Professional</option>
+        <option value="conversational">Conversational</option>
+        <option value="persuasive">Persuasive</option>
+        <option value="academic">Academic</option>
+        <option value="witty">Witty</option>
+      </select>
+
+      <label class="field-label" for="defaultLengthSelect">Default length</label>
+      <select id="defaultLengthSelect" class="select-input">
+        <option value="short">Short</option>
+        <option value="medium" selected>Medium</option>
+        <option value="long">Long</option>
+      </select>
+
+      <label class="field-label" style="margin-top:16px;">Appearance</label>
+      <div class="toggle-row">
+        <span>Dark mode</span>
+        <label class="switch">
+          <input type="checkbox" id="darkModeSwitch" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <p class="muted-note" style="margin-top:24px;">
+        API keys live only in your server's <code>.env</code> file and are never
+        exposed to this browser.
+      </p>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<script src="js/markdown.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
